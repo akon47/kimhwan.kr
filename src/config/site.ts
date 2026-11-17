@@ -11,7 +11,7 @@ export const site = {
   avatarUrl: 'https://avatars.githubusercontent.com/u/49547202',
   githubUser: 'akon47',
   repositoryUrl: 'https://github.com/akon47/kimhwan.kr',
-  visitCounterUrl: 'https://counter.kimhwan.kr?key=kimhwan.kr',
+  visitCounterUrl: 'https://counter.kimhwan.com?key=kimhwan.kr',
   sinceYear: 2022,
 } as const;
 

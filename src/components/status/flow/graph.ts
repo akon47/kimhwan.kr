@@ -200,7 +200,7 @@ export function buildNodes(data: StatusSnapshot, layout: FlowLayout, { narrow, s
       ? text.hostSub(host.cpuPct.toFixed(0), (host.mem.used / gib).toFixed(0), (host.mem.total / gib).toFixed(0), runningGuestCount(data))
       : undefined,
     health: host ? 'up' : 'none',
-    url: 'https://ve.kimhwan.kr/',
+    url: 'https://ve.kimhwan.com/',
     select: service('proxmox') ? 'proxmox' : undefined,
     title: host ? text.hostTitle(host.pveVersion, Math.floor(host.uptimeSec / 86_400)) : '',
   });

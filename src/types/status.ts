@@ -1,4 +1,4 @@
-// Shape of https://kimhwan.kr/api/status (served by akon47/homelab-status).
+// Shape of https://kimhwan.com/api/status (served by akon47/homelab-status).
 export type Health = 'up' | 'degraded' | 'down';
 
 export interface CheckResult {

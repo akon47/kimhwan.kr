@@ -1,13 +1,13 @@
-# kimhwan.kr
+# kimhwan.com
 
 <p>
-  <a href="https://kimhwan.kr/"><img alt="Hits" src="https://counter.kimhwan.kr/?key=github-akon47-kimhwan.kr" /></a>
+  <a href="https://kimhwan.com/"><img alt="Hits" src="https://counter.kimhwan.com/?key=github-akon47-kimhwan.kr" /></a>
 </p>
 
 개인 홈페이지 프론트엔드 프로젝트.
 
 ## 🚀 홈페이지
-https://kimhwan.kr/
+https://kimhwan.com/
 
 ## 🛠 기술 스택
 - Vue 3.5 + TypeScript (`<script setup>`)
@@ -68,7 +68,7 @@ src/
 ## 💻 개발
 ```bash
 npm ci
-npm run dev        # 개발 서버 (/api 는 운영 kimhwan.kr 로 프록시)
+npm run dev        # 개발 서버 (/api 는 운영 kimhwan.com 로 프록시)
 npm run build      # 타입 검사 후 프로덕션 빌드 (dist/)
 npm run preview    # 빌드 결과 미리보기
 npm run lint       # ESLint (자동 수정)
