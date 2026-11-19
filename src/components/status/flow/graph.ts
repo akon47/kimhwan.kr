@@ -43,6 +43,8 @@ export interface FlowEdge {
   readonly title: string;
   /** Shared line that branches come off; drawn without an arrowhead. */
   readonly trunk?: boolean;
+  /** A route that exists but is not used right now (the Cloudflare proxy while it is switched off). */
+  readonly standby?: boolean;
   /** Optional label, lines separated by "\n". */
   readonly label?: string;
   readonly lx?: number;
@@ -113,6 +115,14 @@ function durationFor(rpm: number): string {
   return rpm >= 5 ? '1.5s' : '2.2s';
 }
 
+/**
+ * The Cloudflare proxy is normally off (DNS only) and switched on by hand for outages or moves; the status API
+ * tells which. While it is off every visitor goes straight to the gateway.
+ */
+export function cloudflareProxied(data: StatusSnapshot): boolean {
+  return data.edge?.cloudflareProxied === true;
+}
+
 /* ---------- nodes ---------- */
 
 export function buildNodes(data: StatusSnapshot, layout: FlowLayout, { narrow, showDeploy }: BuildOptions): FlowNode[] {
@@ -144,13 +154,14 @@ export function buildNodes(data: StatusSnapshot, layout: FlowLayout, { narrow, s
     health: 'none',
     title: text.visitorTitle,
   });
+  const proxied = cloudflareProxied(data);
   place('cloudflare', {
     label: 'Cloudflare',
     icon: '☁️',
-    sub: text.cloudflareSub,
+    sub: proxied ? text.cloudflareSub : text.cloudflareSubOff,
     health: 'none',
     url: 'https://www.cloudflare.com/',
-    title: text.cloudflareTitle,
+    title: proxied ? text.cloudflareTitle : text.cloudflareTitleOff,
   });
   if (showDeploy && !narrow) {
     place('github', {
@@ -258,11 +269,13 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
     return edges;
   }
   const gatewayUp = isUp('gateway');
+  const proxyOn = cloudflareProxied(data);
+  const standby = !proxyOn;
 
   let proxied = ZERO_RATE;
   let direct = ZERO_RATE;
   for (const s of data.services) {
-    if (DIRECT_SERVICES.has(s.id)) {
+    if (!proxyOn || DIRECT_SERVICES.has(s.id)) {
       direct = addRates(direct, rate(s.id));
     } else {
       proxied = addRates(proxied, rate(s.id));
@@ -314,7 +327,8 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: `M ${visitorCx} ${visitor.y + visitor.h} L ${visitorCx} ${cloudflare.y}`,
       active: proxied.rpm > 0,
       dead: false,
-      title: text.viaCloudflare(formatRate(proxied.rpm)),
+      standby,
+      title: proxyOn ? text.viaCloudflare(formatRate(proxied.rpm)) : text.dnsOnly,
       label: trafficLines(proxied),
       lx: visitorCx + 10,
       ly: gapMid - 4,
@@ -326,7 +340,8 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: curveLeftToRight(cloudflare, gateway),
       active: proxied.rpm > 0 && gatewayUp,
       dead: !gatewayUp,
-      title: text.cloudflareToGateway(formatRate(proxied.rpm)),
+      standby,
+      title: proxyOn ? text.cloudflareToGateway(formatRate(proxied.rpm)) : text.proxyStandby,
       label: trafficLines(proxied),
       lx: (cloudflare.x + cloudflare.w + gateway.x) / 2,
       ly: midY - 22,
@@ -341,7 +356,7 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: `M ${vx} ${vy} C ${vx + 60} ${vy}, ${gx} ${vy + 20}, ${gx} ${gateway.y}`,
       active: direct.rpm > 0 && gatewayUp,
       dead: !gatewayUp,
-      title: text.direct(formatRate(direct.rpm)),
+      title: proxyOn ? text.direct(formatRate(direct.rpm)) : text.directAll(formatRate(direct.rpm)),
       label: trafficLines(direct, text.directPrefix),
       lx: (vx + gx) / 2,
       ly: vy - 27,
@@ -365,7 +380,8 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: lineTopToBottom(visitor, cloudflare),
       active: proxied.rpm > 0,
       dead: false,
-      title: text.viaCloudflare(formatRate(proxied.rpm)),
+      standby,
+      title: proxyOn ? text.viaCloudflare(formatRate(proxied.rpm)) : text.dnsOnly,
       label: trafficLines(proxied),
       lx: cx + 10,
       ly: labelY,
@@ -380,7 +396,8 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: `M ${rx} ${cy} C ${rx + 50} ${cy}, ${rx + 50} ${gy}, ${rx} ${gy}`,
       active: proxied.rpm > 0 && gatewayUp,
       dead: !gatewayUp,
-      title: text.cloudflareToGateway(formatRate(proxied.rpm)),
+      standby,
+      title: proxyOn ? text.cloudflareToGateway(formatRate(proxied.rpm)) : text.proxyStandby,
     });
     const lx0 = visitor.x;
     const vy = visitor.y + visitor.h / 2;
@@ -390,7 +407,7 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
       d: `M ${lx0} ${vy} C ${lx0 - 40} ${vy}, ${lx0 - 40} ${gy}, ${lx0} ${gy}`,
       active: direct.rpm > 0 && gatewayUp,
       dead: !gatewayUp,
-      title: text.direct(formatRate(direct.rpm)),
+      title: proxyOn ? text.direct(formatRate(direct.rpm)) : text.directAll(formatRate(direct.rpm)),
       label: direct.rpm > 0 ? `${text.directPrefix}${formatRate(direct.rpm)}` : undefined,
       lx: visitor.x,
       ly: labelY,
@@ -511,7 +528,7 @@ export function buildEdges(data: StatusSnapshot, nodes: readonly FlowNode[], lay
 
 /**
  * The route one request to `serviceId` takes across the map, as a single path for a moving dot:
- * visitor (through Cloudflare, or straight in for direct services) → gateway → trunk → the service.
+ * visitor (through Cloudflare while its proxy is on, otherwise straight in) → gateway → trunk → the service.
  * Null when that service is not drawn. On phones the dot starts at the gateway.
  */
 export function pulsePath(
@@ -535,7 +552,9 @@ export function pulsePath(
     return `M ${gx} ${gateway.y + gateway.h} L ${gx} ${turnY} L ${layout.trunk1} ${turnY} L ${layout.trunk1} ${targetY} L ${target.x} ${targetY}`;
   }
 
-  const inbound = edges.find((edge) => edge.id === (DIRECT_SERVICES.has(serviceId) ? 'v-gw' : 'cf-gw'));
+  const viaProxy = edges.find((edge) => edge.id === 'cf-gw' && !edge.standby);
+  const inbound =
+    viaProxy && !DIRECT_SERVICES.has(serviceId) ? viaProxy : edges.find((edge) => edge.id === 'v-gw');
   const midY = gateway.y + gateway.h / 2;
   const start = inbound ? `${inbound.d} L` : 'M';
   const throughGateway = `${start} ${gateway.x + gateway.w} ${midY} L ${layout.trunk1} ${midY}`;

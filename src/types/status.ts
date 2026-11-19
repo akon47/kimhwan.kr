@@ -162,6 +162,13 @@ export interface UptimeResponse {
   readonly services: ServiceStats[];
 }
 
+/** How visitors reach the gateway: through the Cloudflare proxy, or straight (DNS only). */
+export interface EdgeStatus {
+  readonly host: string;
+  /** null = the status API could not tell. */
+  readonly cloudflareProxied: boolean | null;
+}
+
 export interface StatusSnapshot {
   readonly generatedAt: string;
   readonly version: string;
@@ -175,5 +182,7 @@ export interface StatusSnapshot {
   readonly backup: BackupStatus | null;
   readonly ups: UpsStatus | null;
   readonly traffic: TrafficSummary | null;
+  /** Missing from older status APIs. */
+  readonly edge?: EdgeStatus | null;
   readonly errors: string[];
 }

@@ -21,6 +21,7 @@ function snapshot(overrides: Partial<StatusSnapshot> = {}): StatusSnapshot {
     backup: null,
     ups: null,
     traffic: { windowMinutes: 5, total: 150, byVhost: {}, byService: { homepage: 100, nas: 50 } },
+    edge: { host: 'kimhwan.com', cloudflareProxied: true },
     errors: [],
     ...overrides,
   };
@@ -55,6 +56,16 @@ describe('buildEdges', () => {
     expect(title('v-gw')).toContain('10/min');
   });
 
+  it('sends everything straight to the gateway while the Cloudflare proxy is off', () => {
+    for (const edge of [{ host: 'kimhwan.com', cloudflareProxied: false }, null, undefined]) {
+      const { edges } = build(snapshot({ edge }));
+      const find = (id: string) => edges.find((e) => e.id === id);
+      expect(find('v-gw')?.title).toContain('30/min');
+      expect(find('cf-gw')).toMatchObject({ standby: true, active: false });
+      expect(find('v-cf')).toMatchObject({ standby: true, active: false });
+    }
+  });
+
   it('animates a branch only when its service has traffic', () => {
     const { edges } = build(snapshot());
     expect(edges.find((edge) => edge.id === 'br-homepage')?.active).toBe(true);
@@ -87,6 +98,12 @@ describe('pulsePath', () => {
     expect(app?.endsWith(`L ${homepage?.x} ${(homepage?.y ?? 0) + 27}`)).toBe(true);
     expect(platform?.startsWith(edges.find((edge) => edge.id === 'v-gw')?.d ?? '!')).toBe(true);
     expect(platform).toContain(`L ${WIDE_LAYOUT.trunk2} ${WIDE_LAYOUT.busY}`);
+  });
+
+  it('enters through the direct edge for every service while the proxy is off', () => {
+    const { nodes, edges } = build(snapshot({ edge: { host: 'kimhwan.com', cloudflareProxied: false } }));
+    const app = pulsePath('homepage', nodes, edges, WIDE_LAYOUT, false);
+    expect(app?.startsWith(edges.find((edge) => edge.id === 'v-gw')?.d ?? '!')).toBe(true);
   });
 
   it('is null for services that are not on the map', () => {

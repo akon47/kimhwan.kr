@@ -239,7 +239,7 @@ const arrowId = `flow-arrow-${useId()}`;
 const arrowUrl = `url(#${arrowId})`;
 
 function edgeClass(edge: FlowEdge) {
-  return ['edge', `edge--${edge.kind}`, { 'edge--active': edge.active, 'edge--dead': edge.dead, 'edge--trunk': edge.trunk }];
+  return ['edge', `edge--${edge.kind}`, { 'edge--active': edge.active, 'edge--dead': edge.dead, 'edge--trunk': edge.trunk, 'edge--standby': edge.standby }];
 }
 
 function labelled(list: FlowEdge[]) {
@@ -360,6 +360,13 @@ function textX(node: FlowNode): number {
   stroke: var(--color-danger);
   stroke-dasharray: 3 6;
   opacity: 0.6;
+  animation: none;
+}
+
+/* A route that exists but is unused right now (the Cloudflare proxy while it is off). */
+.edge--standby {
+  stroke-dasharray: 2 7;
+  opacity: 0.22;
   animation: none;
 }
 

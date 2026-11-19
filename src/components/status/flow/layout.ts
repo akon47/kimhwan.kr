@@ -16,7 +16,7 @@ export const APP_ORDER = [
 ];
 export const PLATFORM_ORDER = ['jenkins', 'elk', 'wazuh', 'update-hub', 'nas', 'vpn', 'proxmox'];
 
-/** Services reached without Cloudflare in front. */
+/** Services reached without Cloudflare in front even while its proxy is switched on (outages, moves). */
 export const DIRECT_SERVICES: ReadonlySet<string> = new Set(['nas', 'proxmox', 'vpn']);
 
 export interface Column {
