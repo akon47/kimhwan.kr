@@ -3,8 +3,18 @@
 export const NODE_HEIGHT = 54;
 
 /** Services drawn in the two columns, top to bottom. Ones the API does not report are skipped. */
-export const APP_ORDER = ['homepage', 'hwanstory', 'hwanscord', 'shootgame', 'screenshare', 'funcia', 'visit-counter', 'n8n'];
-export const PLATFORM_ORDER = ['jenkins', 'elk', 'nas', 'vpn', 'proxmox'];
+export const APP_ORDER = [
+  'homepage',
+  'hwanstory',
+  'hwanscord',
+  'shootgame',
+  'screenshare',
+  'fileshare',
+  'funcia',
+  'visit-counter',
+  'n8n',
+];
+export const PLATFORM_ORDER = ['jenkins', 'elk', 'wazuh', 'update-hub', 'nas', 'vpn', 'proxmox'];
 
 /** Services reached without Cloudflare in front. */
 export const DIRECT_SERVICES: ReadonlySet<string> = new Set(['nas', 'proxmox', 'vpn']);
@@ -40,8 +50,8 @@ export interface FlowLayout {
  */
 export const WIDE_LAYOUT: FlowLayout = {
   w: 1140,
-  h: 780,
-  home: { x: 300, y: 20, w: 820, h: 740 },
+  h: 820,
+  home: { x: 300, y: 20, w: 820, h: 780 },
   labels: [
     { column: 'apps', x: 645, y: 168 },
     { column: 'platform', x: 890, y: 168 },

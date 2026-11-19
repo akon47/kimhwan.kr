@@ -24,6 +24,17 @@ export const projectKinds: readonly ProjectKind[] = ['desktop', 'web', 'library'
 /** Newest first. The first few are shown on the home page. */
 export const projects: readonly Project[] = [
   {
+    title: 'File Share',
+    summary: {
+      en: 'Browser-to-browser file sharing over WebRTC: devices on the same network show up automatically, and anyone else gets a link, a QR code or a 6-digit code. Files never touch the server. Passwords are verified peer-to-peer, large files stream straight to disk, and a dropped connection resumes where it stopped.',
+      ko: 'WebRTC 로 브라우저끼리 파일을 직접 보내는 서비스입니다. 같은 네트워크의 기기는 자동으로 보이고, 다른 곳에 있는 사람에게는 링크·QR·6자리 코드로 보냅니다. 파일은 서버를 거치지 않고, 비밀번호도 기기끼리 확인합니다. 큰 파일은 디스크로 바로 저장하고, 연결이 끊기면 끊긴 곳부터 이어 받습니다.',
+    },
+    kind: 'web',
+    primaryLink: { kind: 'visit', url: 'https://fileshare.kimhwan.com/' },
+    githubUrls: ['https://github.com/akon47/file-share'],
+    tags: ['Vue3', 'TypeScript', 'Node.js', 'WebRTC', 'WebSocket', 'Docker', 'Jenkins'],
+  },
+  {
     title: 'Claude Account Switcher',
     summary: {
       en: 'A Windows system-tray app that switches between multiple Claude Code (CLI) accounts with one click and runs them concurrently in isolated sessions. Supports 14 UI languages and ships with an auto-updating installer, also available via winget.',
