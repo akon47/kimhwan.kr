@@ -24,6 +24,17 @@ export const projectKinds: readonly ProjectKind[] = ['desktop', 'web', 'library'
 /** Newest first. The first few are shown on the home page. */
 export const projects: readonly Project[] = [
   {
+    title: 'agentprobe',
+    summary: {
+      en: 'One Windows exe that lets an AI coding agent debug and test another Windows PC on your network. Run it on the PC with the problem, press Enter to allow, and the agent runs commands there from your PC. No SSH, no install and no open ports on the tested PC; it dials out over an encrypted connection. Works from any agent that can run a shell command, and also as an MCP server.',
+      ko: 'AI 코딩 에이전트가 같은 네트워크의 다른 Windows PC를 디버깅하고 테스트하게 해 주는 실행 파일 하나짜리 도구입니다. 문제가 있는 PC에서 실행하고 Enter 로 허용하면, 개발 PC의 에이전트가 그 PC에서 명령을 실행합니다. 테스트할 PC에는 SSH 도, 설치도, 열린 포트도 필요 없고 암호화된 연결로 그쪽에서 먼저 접속합니다. 셸 명령을 실행할 수 있는 에이전트라면 무엇이든 쓸 수 있고, MCP 서버로도 동작합니다.',
+    },
+    kind: 'desktop',
+    primaryLink: { kind: 'download', url: 'https://github.com/akon47/agentprobe/releases/latest' },
+    githubUrls: ['https://github.com/akon47/agentprobe'],
+    tags: ['C#', '.NET 10', 'Native AOT', 'AI Agent', 'MCP', 'Claude Code'],
+  },
+  {
     title: 'File Share',
     summary: {
       en: 'Browser-to-browser file sharing over WebRTC: devices on the same network show up automatically, and anyone else gets a link, a QR code or a 6-digit code. Files never touch the server. Passwords are verified peer-to-peer, large files stream straight to disk, and a dropped connection resumes where it stopped.',
