@@ -12,7 +12,6 @@ export const APP_ORDER = [
   'fileshare',
   'funcia',
   'visit-counter',
-  'n8n',
 ];
 export const PLATFORM_ORDER = ['jenkins', 'elk', 'wazuh', 'update-hub', 'nas', 'vpn', 'proxmox'];
 
