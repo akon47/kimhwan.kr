@@ -52,7 +52,12 @@ const memoryPct = computed(() => percentOf(props.guest.mem, props.guest.maxmem))
 }
 
 .guest--stopped {
-  opacity: 0.55;
+  border-style: dashed;
+  background: transparent;
+}
+
+.guest--stopped .guest__name {
+  color: var(--color-text-muted);
 }
 
 .guest__head {

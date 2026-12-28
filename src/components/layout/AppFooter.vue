@@ -70,4 +70,11 @@ const currentYear = new Date().getFullYear();
   display: flex;
   gap: var(--space-1);
 }
+
+/* on its own line the first icon, not its invisible button, lines up with the text above */
+@media (max-width: 480px) {
+  .footer__socials {
+    margin-left: -0.5rem;
+  }
+}
 </style>

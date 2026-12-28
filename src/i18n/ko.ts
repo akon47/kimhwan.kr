@@ -217,6 +217,8 @@ const ko = {
       countDegraded: (count: number) => `일부 문제 ${count}개`,
       countDown: (count: number) => `중단 ${count}개`,
       probed: '집 서버 내부망에서 직접 점검',
+      stale: '지금 상태를 가져오지 못하고 있습니다',
+      staleDetail: (time: string) => `아래는 ${time} 에 받은 상태입니다. 연결되면 저절로 바뀝니다.`,
       apiError: (error: string) => `상태 API 에 연결할 수 없습니다 (${error})`,
       updated: (time: string, seconds: number) => `${time} 기준 · ${seconds}초마다 갱신`,
     },

@@ -91,7 +91,7 @@ const visibleProjects = computed(() =>
 .filter__count {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
-  opacity: 0.65;
+  opacity: 0.85;
 }
 
 .grid {

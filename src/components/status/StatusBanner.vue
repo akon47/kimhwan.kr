@@ -4,7 +4,8 @@
     <div class="banner__text">
       <h2 class="banner__title">{{ title }}</h2>
       <p class="banner__detail">
-        <template v-if="snapshot">
+        <template v-if="stale && lastUpdated">{{ text.staleDetail(formatClock(lastUpdated)) }}</template>
+        <template v-else-if="snapshot">
           {{ text.countUp(snapshot.summary.up) }}
           <template v-if="snapshot.summary.degraded"> · {{ text.countDegraded(snapshot.summary.degraded) }}</template>
           <template v-if="snapshot.summary.down"> · {{ text.countDown(snapshot.summary.down) }}</template>
@@ -36,18 +37,23 @@ const props = defineProps<{
   snapshot: StatusSnapshot | null;
   error: string | null;
   loading: boolean;
+  /** The snapshot is old: the last polls failed. */
+  stale: boolean;
   lastUpdated: Date | null;
   refreshSeconds: number;
 }>();
 
 const emit = defineEmits<{ refresh: [] }>();
 
-const state = computed<Health | 'unknown'>(() => props.snapshot?.overall ?? (props.error ? 'down' : 'unknown'));
+const state = computed<Health | 'unknown'>(() => props.stale ? 'unknown' : props.snapshot?.overall ?? (props.error ? 'down' : 'unknown'));
 
 const { t } = useI18n();
 const text = computed(() => t.value.status.banner);
 
 const title = computed(() => {
+  if (props.stale) {
+    return text.value.stale;
+  }
   if (props.snapshot) {
     return text.value[props.snapshot.overall];
   }

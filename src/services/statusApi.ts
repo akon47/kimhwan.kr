@@ -6,8 +6,13 @@ import type { HistoryResponse, StatusSnapshot, UptimeResponse } from '@/types/st
  */
 const BASE = '/api/status';
 
+/** Without a limit, a request lost while the PC slept or changed networks would stop the polling for good. */
+const TIMEOUT_MS = 15_000;
+
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, headers: { accept: 'application/json', ...init?.headers } });
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const response = await fetch(url, { ...init, signal, headers: { accept: 'application/json', ...init?.headers } });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`);
   }

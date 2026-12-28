@@ -5,6 +5,7 @@
     <StatusBanner
       :snapshot="data"
       :error="error"
+      :stale="stale"
       :loading="loading"
       :last-updated="lastUpdated"
       :refresh-seconds="STATUS_REFRESH_MS / 1000"
@@ -93,7 +94,7 @@ const SERVICE_CATEGORIES: ServiceStatus['category'][] = ['apps', 'platform'];
 const { t } = useI18n();
 const sections = computed(() => t.value.status.sections);
 
-const { data, error, loading, lastUpdated, history, uptime, refresh } = useStatus();
+const { data, error, stale, loading, lastUpdated, history, uptime, refresh } = useStatus();
 
 /* ----- detail panel ----- */
 const detailId = ref<string | null>(null);

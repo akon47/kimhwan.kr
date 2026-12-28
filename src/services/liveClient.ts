@@ -4,6 +4,11 @@ type ServerType = keyof ServerMessages;
 type Handler<T extends ServerType> = (payload: ServerMessages[T]) => void;
 
 const PING_INTERVAL_MS = 25_000;
+/**
+ * The server answers every PING. Two in a row without a word back mean the connection is gone (sleep, new network).
+ * Counted in pings, not in time: browsers slow the timers of a hidden tab down.
+ */
+const MAX_UNANSWERED_PINGS = 2;
 const RECONNECT_MIN_MS = 1_000;
 const RECONNECT_MAX_MS = 60_000;
 
@@ -72,13 +77,23 @@ export class LiveClient {
     }
     this.socket = socket;
 
+    let unanswered = 0;
+
     socket.addEventListener('open', () => {
       this.reconnectDelay = RECONNECT_MIN_MS;
-      this.pingTimer = window.setInterval(() => this.send('PING', {}), PING_INTERVAL_MS);
+      this.pingTimer = window.setInterval(() => {
+        if (unanswered >= MAX_UNANSWERED_PINGS) {
+          this.drop(socket);
+          return;
+        }
+        unanswered += 1;
+        this.send('PING', {});
+      }, PING_INTERVAL_MS);
       this.notifyStatus(true);
     });
 
     socket.addEventListener('message', (event) => {
+      unanswered = 0;
       let message: { type?: ServerType; payload?: unknown };
       try {
         message = JSON.parse(String(event.data)) as typeof message;
@@ -90,14 +105,19 @@ export class LiveClient {
       }
     });
 
-    socket.addEventListener('close', () => {
-      window.clearInterval(this.pingTimer);
-      if (this.socket === socket) {
-        this.socket = null;
-        this.notifyStatus(false);
-        this.scheduleReconnect();
-      }
-    });
+    socket.addEventListener('close', () => this.drop(socket));
+  }
+
+  /** Gives up on a connection without waiting for its close event, which a dead one may deliver minutes later. */
+  private drop(socket: WebSocket) {
+    if (this.socket !== socket) {
+      return;
+    }
+    window.clearInterval(this.pingTimer);
+    this.socket = null;
+    socket.close();
+    this.notifyStatus(false);
+    this.scheduleReconnect();
   }
 
   private scheduleReconnect() {

@@ -216,6 +216,8 @@ const en: Messages = {
       countDegraded: (count) => `${count} degraded`,
       countDown: (count) => `${count} down`,
       probed: 'checked from inside the home network',
+      stale: 'Cannot get the current status',
+      staleDetail: (time) => `Below is the status as of ${time}. It updates by itself once the connection is back.`,
       apiError: (error) => `Cannot reach the status API (${error})`,
       updated: (time, seconds) => `As of ${time} · refreshes every ${seconds}s`,
     },

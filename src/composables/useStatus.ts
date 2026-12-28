@@ -4,6 +4,8 @@ import { fetchHistory, fetchStatus, fetchUptime } from '@/services/statusApi';
 import type { HistoryResponse, StatusSnapshot, UptimeResponse } from '@/types/status';
 
 export const STATUS_REFRESH_MS = 20_000;
+/** One failed poll can be a hiccup; from the second on, what is on screen is no longer "now". */
+const STALE_AFTER_FAILURES = 2;
 const TRENDS_REFRESH_MS = 5 * 60_000;
 
 /**
@@ -17,6 +19,8 @@ export function useStatus() {
   const error = ref<string | null>(null);
   const loading = ref(true);
   const lastUpdated = ref<Date | null>(null);
+  const stale = ref(false);
+  let failures = 0;
   let inFlight = false;
 
   async function refresh() {
@@ -28,8 +32,12 @@ export function useStatus() {
       data.value = await fetchStatus();
       lastUpdated.value = new Date();
       error.value = null;
+      failures = 0;
+      stale.value = false;
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err);
+      failures += 1;
+      stale.value = data.value !== null && failures >= STALE_AFTER_FAILURES;
     } finally {
       loading.value = false;
       inFlight = false;
@@ -50,5 +58,5 @@ export function useStatus() {
   usePolling(() => void refresh(), STATUS_REFRESH_MS, { refreshOnVisible: true });
   usePolling(() => void refreshTrends(), TRENDS_REFRESH_MS);
 
-  return { data, error, loading, lastUpdated, history, uptime, refresh };
+  return { data, error, stale, loading, lastUpdated, history, uptime, refresh };
 }

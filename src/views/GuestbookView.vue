@@ -349,7 +349,8 @@ async function confirmDelete() {
   }
   current.busy = true;
   const deleted = await deleteGuestbookEntry(current.id, current.key);
-  if (deleted) {
+  // The server's own GUESTBOOK_DELETED message may already have taken it out and set the total.
+  if (deleted && entries.value.some((entry) => entry.id === current.id)) {
     removeEntry(current.id);
     total.value = Math.max(0, total.value - 1);
   }
