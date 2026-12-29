@@ -488,7 +488,8 @@ onUnmounted(() => {
   height: 2.25rem;
   border-radius: 50%;
   background: color-mix(in srgb, var(--avatar-color) 16%, transparent);
-  color: var(--avatar-color);
+  /* the letter is mixed toward the text colour: the plain colours are too close to their own tint, in either theme */
+  color: color-mix(in srgb, var(--avatar-color) 50%, var(--color-text));
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
   line-height: 1;
